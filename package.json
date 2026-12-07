@@ -1,0 +1,17 @@
+{
+  "name": "gallery",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "npm run build && npx --yes serve dist"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

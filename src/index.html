@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<!--HEAD-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#000; --fg:#fff; --cell:#0b0b0b;
+  --pad-x:clamp(14px,5vw,96px); --pad-y:clamp(14px,6vh,80px);
+  --row:clamp(96px,17vh,230px); --gap:clamp(5px,.9vw,14px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#000; --fg:#fff; } }
+:root[data-theme="dark"]{ --bg:#000; --fg:#fff; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{cursor:default}
+body.idle{cursor:none}
+
+/* slideshow */
+#strip{display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none}
+#strip::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100vw;height:100%;scroll-snap-align:center;scroll-snap-stop:always;
+  display:flex;align-items:center;justify-content:center;padding:var(--pad-y) var(--pad-x)}
+.slide picture{display:contents}
+.slide img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+img{opacity:0;transition:opacity .7s ease;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+img.in{opacity:1}
+
+/* controls */
+.ctl{position:fixed;z-index:30;display:grid;place-items:center;width:56px;height:56px;padding:0;
+  background:none;border:0;color:var(--fg);cursor:pointer;opacity:.5;transition:opacity .35s ease}
+.ctl:hover,.ctl:focus-visible{opacity:1;outline:none}
+.ctl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:square}
+#prev{left:max(4px,env(safe-area-inset-left));top:50%;transform:translateY(-50%)}
+#next{right:max(4px,env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
+#view{right:max(4px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom))}
+#mail{left:max(4px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom))}
+.ctl[hidden]{display:none}
+.ctl.off{opacity:0!important;pointer-events:none}
+body.idle .ctl{opacity:0}
+body.grid #prev,body.grid #next{opacity:0;pointer-events:none}
+#view .x{display:none} body.grid #view .x{display:block} body.grid #view .g{display:none}
+@media (hover:none){ #prev,#next{display:none} .ctl{opacity:.6} }
+
+/* grid */
+#grid{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;
+  padding:var(--pad-y) var(--pad-x) calc(var(--pad-y) + 56px);
+  opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;scrollbar-width:none}
+#grid::-webkit-scrollbar{display:none}
+body.grid #grid{opacity:1;visibility:visible;transition:opacity .35s ease}
+#sheet{display:flex;flex-wrap:wrap;gap:var(--gap)}
+#sheet::after{content:"";flex-grow:1e9}
+.cell{flex-grow:var(--a);flex-basis:calc(var(--a) * var(--row));display:block;padding:0;border:0;background:var(--cell);cursor:pointer}
+.cell img{display:block;width:100%;height:auto;aspect-ratio:var(--a)}
+.cell:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
+#credit{margin-top:clamp(28px,5vh,56px);font:400 13px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:.02em;color:color-mix(in srgb,var(--fg) 55%,transparent);text-align:center}
+@media (max-width:600px){ :root{ --row:clamp(80px,14vh,140px) } }
+@media (prefers-reduced-motion:reduce){ img,.ctl,#grid{transition:none} }
+</style>
+</head>
+<body>
+<main id="strip" tabindex="-1">
+<!--SLIDES-->
+</main>
+<section id="grid" aria-label="All photographs"><div id="sheet">
+<!--CELLS-->
+</div><!--CREDIT--></section>
+
+<button class="ctl" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+<button class="ctl" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+<button class="ctl" id="view" aria-label="Grid">
+  <svg class="g" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>
+  <svg class="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+</button>
+<a class="ctl" id="mail" aria-label="Email" hidden><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12"/><path d="m3.5 6 8.5 7 8.5-7"/></svg></a>
+
+<script>
+(() => {
+  const PROTECT = __PROTECT__, MAIL = __MAIL__;
+  if (MAIL) { const m = document.getElementById('mail'); m.href = 'mailto:' + MAIL.join('@'); m.hidden = false; }
+  const $ = s => document.querySelector(s);
+  const strip = $('#strip'), sheet = $('#sheet'), body = document.body;
+  const prevB = $('#prev'), nextB = $('#next'), viewB = $('#view');
+  const slides = [...strip.querySelectorAll('.slide')], cells = [...sheet.querySelectorAll('.cell')];
+  const N = slides.length;
+  let idx = 0;
+
+  document.querySelectorAll('img').forEach(img => {
+    const on = () => img.classList.add('in');
+    img.complete && img.naturalWidth ? on() : img.addEventListener('load', on, { once: true });
+  });
+
+  // warm up the current photo's neighbours
+  const eager = i => { const img = slides[i]?.querySelector('img'); if (img && img.loading === 'lazy') img.loading = 'eager'; };
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { const i = slides.indexOf(e.target); [i - 1, i, i + 1, i + 2].forEach(eager); }
+  }), { root: strip, rootMargin: '0px 100%' });
+  slides.forEach(s => io.observe(s));
+
+  const W = () => strip.clientWidth || innerWidth;
+  const sync = () => {
+    prevB.classList.toggle('off', idx <= 0);
+    nextB.classList.toggle('off', idx >= N - 1);
+    if (N) history.replaceState(null, '', idx ? `#${idx + 1}` : location.pathname + location.search);
+  };
+  const go = (i, smooth = true) => {
+    idx = Math.max(0, Math.min(N - 1, i));
+    strip.scrollTo({ left: idx * W(), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+    sync();
+  };
+  let raf;
+  strip.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { const i = Math.round(strip.scrollLeft / W()); if (i !== idx) { idx = i; sync(); } });
+  }, { passive: true });
+
+  // vertical mouse wheel → next / previous
+  let acc = 0, lock = 0;
+  strip.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    if (Date.now() < lock) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 40) { go(idx + Math.sign(acc)); acc = 0; lock = Date.now() + 550; }
+  }, { passive: false });
+
+  // grid (thumbnails load only when it is first opened)
+  let gridLoaded = false;
+  const openGrid = () => {
+    if (!gridLoaded) {
+      gridLoaded = true;
+      cells.forEach(c => { const s = c.querySelector('source'), img = c.querySelector('img');
+        s.srcset = s.dataset.srcset; img.sizes = s.sizes; img.src = img.dataset.src; });
+    }
+    body.classList.add('grid'); viewB.setAttribute('aria-label', 'Close');
+    requestAnimationFrame(() => cells[idx]?.scrollIntoView({ block: 'center' }));
+  };
+  const closeGrid = () => { body.classList.remove('grid'); viewB.setAttribute('aria-label', 'Grid'); strip.focus({ preventScroll: true }); };
+  const toggleGrid = () => body.classList.contains('grid') ? closeGrid() : openGrid();
+  cells.forEach((c, i) => c.addEventListener('click', () => { closeGrid(); go(i, false); }));
+
+  prevB.onclick = () => go(idx - 1);
+  nextB.onclick = () => go(idx + 1);
+  viewB.onclick = toggleGrid;
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key, grid = body.classList.contains('grid');
+    if (k === 'g' || k === 'G') return toggleGrid();
+    if (k === 'Escape' && grid) return closeGrid();
+    if (k === 'f' || k === 'F') return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
+    if (grid) return;
+    const map = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
+    if (k in map) { e.preventDefault(); go(idx + (e.shiftKey && k === ' ' ? -1 : map[k])); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(N - 1); }
+  });
+
+  // hide controls when the mouse rests
+  if (matchMedia('(hover:hover)').matches) {
+    let t;
+    const wake = () => { body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => body.classList.add('idle'), 2200); };
+    addEventListener('mousemove', wake, { passive: true }); wake();
+  }
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); const i = idx; rz = setTimeout(() => go(i, false), 60); });
+  if (PROTECT) document.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+
+  const start = parseInt(location.hash.slice(1), 10);
+  requestAnimationFrame(() => go(Number.isFinite(start) ? start - 1 : 0, false));
+  strip.focus({ preventScroll: true });
+})();
+</script>
+</body>
+</html>

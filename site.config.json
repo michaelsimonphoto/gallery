@@ -1,0 +1,17 @@
+{
+  "siteUrl": "https://michaelsimon.me",
+  "title": "Michael Simon assumes nobody cares.",
+  "author": "Michael Simon",
+  "location": "Richmond, Virginia",
+  "description": "Photography by Michael Simon. Richmond, Virginia and anywhere. No algorithm was consulted.",
+  "keywords": ["photography", "film photography", "35mm film", "black and white photography", "documentary photography", "fine art photography", "Leica", "rangefinder", "Richmond Virginia photographer"],
+  "defaultAlt": "Photograph by Michael Simon",
+  "email": "michael@michaelsimonphoto.com",
+  "credit": "All photographs © Michael Simon",
+  "copyright": "© Michael Simon. All rights reserved.",
+  "sameAs": [],
+  "order": "newest",
+  "quality": 72,
+  "widths": [640, 1280, 2048, 3072],
+  "protect": true
+}
