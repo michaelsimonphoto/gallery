@@ -43,6 +43,7 @@ Export at full resolution (long edge 4000–6000px), sRGB or Display P3, max-qua
 | `widths` | Sizes generated; each screen downloads only the one it needs, up to 3072px wide — full sharpness on 4K screens. |
 | `credit` | The one line of text on the site, shown small beneath the grid view only. Delete the line to remove it. |
 | `email` | Shows a small envelope icon (bottom left) that opens an email to you. Delete the line to remove it. |
+| `goatcounter` | Your GoatCounter code (the `yourname` in yourname.goatcounter.com) to turn on visit stats. Leave empty or delete for none. |
 | `protect` | Turns off right-click → save on images. A deterrent only. |
 
 ## Viewer controls
@@ -64,3 +65,7 @@ After launch: add the site to **Google Search Console** and submit `https://mich
 ## Local preview (optional)
 
 Needs Node 20+: `npm install`, then `npm run preview`.
+
+## Visit stats (optional)
+
+Free, cookie-free counts via GoatCounter: sign up at goatcounter.com, pick a code, and put it in `site.config.json` as `"goatcounter": "yourcode"`. Your dashboard at yourcode.goatcounter.com shows visits, where people came from, screen sizes and countries, plus an event for each photo looked at for 2+ seconds (`photo/...`), so you can see which pictures hold attention. Nothing appears on the page.

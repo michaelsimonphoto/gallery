@@ -29,8 +29,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // Camera-style names (IMG_1234, DSCF0042, L1001234, 0042) fall back to defaultAlt.
 function altFrom(name) {
   const stem = name.replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]+(?=\D)/, ''); // drop a leading "01-" order prefix
-  if (/^(img|dsc[fn]?|_?mg|pxl|l\d|r\d|p\d|_?dsc|photo|image)?[\s._-]*\d*$/i.test(stem)) return cfg.defaultAlt ?? '';
-  const t = stem.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Words that say something: letters only, 3+ long, not editing leftovers. Camera and scan
+  // numbers (IMG_1234, L1008961, _88A3530-Edit, 27665_09) have none, so they get defaultAlt.
+  const NOISE = /^(img|dsc|dscf|dscn|pxl|edit|edited|positive|negative|neg|pos|copy|final|scan|scanned|print|bw|version|crop|export|raw|photo|image)$/i;
+  const words = stem.split(/[\s._-]+/).filter(w => /^[a-z]{3,}$/i.test(w) && !NOISE.test(w));
+  if (!words.length) return cfg.defaultAlt ?? '';
+  const t = words.join(' ');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 60).replace(/-$/, '') || 'photo';
@@ -106,7 +110,7 @@ for (const it of items) {
 const srcset = it => it.s.map(w => `${u(it, w, 'avif')} ${w}w`).join(', ');
 const slides = items.map((it, i) => {
   const a = it.w / it.ht, sizes = `min(100vw, ${Math.ceil(a * 100)}vh)`, eager = i < 2;
-  return `<div class="slide" id="${i + 1}"><picture><source type="image/avif" sizes="${sizes}" srcset="${esc(srcset(it))}">` +
+  return `<div class="slide" id="${i + 1}" data-s="${esc(it.slug)}"><picture><source type="image/avif" sizes="${sizes}" srcset="${esc(srcset(it))}">` +
     `<img src="${u(it, it.f, 'jpg')}" sizes="${sizes}" width="${it.w}" height="${it.ht}" alt="${esc(it.alt)}" decoding="async" ` +
     `${eager ? (i === 0 ? 'fetchpriority="high"' : '') : 'loading="lazy"'} draggable="false"></picture></div>`;
 }).join('\n');
@@ -143,6 +147,7 @@ const head = [
   og && `<meta property="og:image:alt" content="${esc(items[0].alt)}">`,
   `<meta name="twitter:card" content="summary_large_image">`,
   og && `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(srcset(items[0]))}" imagesizes="min(100vw, ${Math.ceil(items[0].w / items[0].ht * 100)}vh)">`,
+  /^[a-z0-9-]+$/i.test(cfg.goatcounter ?? '') && `<script data-goatcounter="https://${cfg.goatcounter}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`,
   `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`
 ].filter(Boolean).join('\n');
 

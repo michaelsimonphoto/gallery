@@ -103,7 +103,20 @@ body.grid #grid{opacity:1;visibility:visible;transition:opacity .35s ease}
   slides.forEach(s => io.observe(s));
 
   const W = () => strip.clientWidth || innerWidth;
+  // Visit stats (only when GoatCounter is set up): each photo viewed for 2+ seconds counts once per visit.
+  const seen = new Set(); let dwell;
+  const tally = () => {
+    clearTimeout(dwell);
+    const i = idx;
+    dwell = setTimeout(() => {
+      const s = slides[i]?.dataset.s;
+      if (!s || seen.has(s) || !window.goatcounter?.count) return;
+      seen.add(s);
+      window.goatcounter.count({ path: 'photo/' + s, title: 'Photo ' + (i + 1), event: true });
+    }, 2000);
+  };
   const sync = () => {
+    tally();
     prevB.classList.toggle('off', idx <= 0);
     nextB.classList.toggle('off', idx >= N - 1);
     if (N) history.replaceState(null, '', idx ? `#${idx + 1}` : location.pathname + location.search);
