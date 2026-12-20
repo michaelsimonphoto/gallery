@@ -1,0 +1,31 @@
+# Photo descriptions — what search engines and screen readers read for each photo.
+# Visitors never see these.
+#
+# One photo per line:   filename: what's in the frame, and where | camera, film
+#   The part before | names the image file too, so put the place early.
+#   The part after | (camera and film) is optional.
+# Edit here on GitHub (pencil icon), then Commit. The site rebuilds in a couple of minutes.
+# Delete a line, or leave it blank after the colon, and that photo uses the generic description.
+# New photos don't need a line if their filename already has words (grace-street-rain.jpg).
+# Lines starting with # are notes and are ignored.
+
+27665_09.jpg: dirt road through farm fields through a rainy windshield, Shenandoah, Virginia | Leica M6, Minolta M-Rokkor 40mm, Kodak Tri-X film
+43363_06.jpg: smiling man in a white t-shirt through a cafe window, Richmond, Virginia | Mamiya 645 Pro TL, Mamiya 80mm, Kodak Tri-X film
+L1008961.JPG: cheering crowd in costumes at the All the Saints Halloween Parade, Richmond, Virginia | Leica M11-P, Leica Elmarit-M 21mm
+L1009004.JPG: clown majorettes with a baton and horn at the All the Saints Halloween Parade, Richmond, Virginia | Leica M11-P, Leica Elmarit-M 21mm
+L1009695.JPG: peeling Vote and gas prices posters on a cinder block wall, Richmond, Virginia | Leica M11-P, Leica Summicron-M 35mm ASPH
+Notes_25.jpg: shards of broken green glass on a concrete floor, South Carolina | Mamiya 7 II, Mamiya 50mm, Fujichrome Velvia film
+R0004966.jpg: Washington, DC, at dusk through a sheer curtain at the Conrad hotel | Ricoh GR IIIx
+_88A3530-Edit.jpg: railroad tracks and signal bridges from an overpass, Richmond, Virginia | Leica M6, Leica Elmarit-M 28mm ASPH, Kodak Tri-X film
+_88A3844-Edit.jpg: hand waving from a ferry toward San Quentin State Prison and its guard tower, San Francisco Bay, California | Leica M6, Leica Summicron-M 35mm version 4 (King of Bokeh)
+_88A3854-Edit.jpg: child at coin-operated binoculars above Manhattan, Empire State Building beyond | Leica M6, Leica Summicron-M 35mm version 4 (King of Bokeh)
+_88A5256-Edit.jpg: marathon training group passing the Greyhound station demolition, The Diamond behind, Richmond, Virginia | Hasselblad XPan, Hasselblad 45mm, Kodak Tri-X film
+_88A5521-Edit.jpg: railroad tracks between highway lanes, Richmond, Virginia | Hasselblad XPan, Hasselblad 45mm, Kodak Gold film
+_88A5555-Edit.jpg: sunrise over a sea of clouds from an airplane window | Yashica T4, Kodak Gold film
+_88A5621-Edit.jpg: God Bless painted on a red roof, roadside fabric store, Eastern Shore of Virginia | Fuji GA645, Kodak Gold 120 film
+_I2A1547-positive-Edit.jpg: American flag flying from a pickup truck on I-95 | Olympus XA3, Kodak Tri-X film
+_I2A2548-positive-Edit.jpg: jets reflected in round mirrors at a terminal window, San Francisco International Airport | Olympus XA3, Kodak Tri-X film
+_MG_2651-2.jpg: Pulp Fiction gold watch scene on an old television on a green wall in a hostel | Canon EOS 5D, Canon EF 16-35mm
+_MG_4808.jpg: brick factory and a man on a motorbike, Avenida Hindenburg, Filadelfia, Paraguay | Canon EOS 5D, Canon EF 16-35mm
+_MG_6888.jpg: boys playing marbles in a sandy street, Mexcaltitán, Nayarit, Mexico
+_MG_7930.jpg: tourists climbing the Pyramid of the Sun at Teotihuacan, Mexico | Canon EOS 5D, Canon EF 16-35mm

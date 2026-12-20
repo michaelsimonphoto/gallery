@@ -29,6 +29,14 @@ Export at full resolution (long edge 4000–6000px), sRGB or Display P3, max-qua
    - Changing the address later: edit `CNAME` and `siteUrl`, and point the new domain's DNS the same way.
 5. Edit `site.config.json` if anything should change (title, description, keywords, order).
 
+## Photo descriptions (descriptions.txt)
+
+Each photo can have a few words of description that only search engines and screen readers see. Open `descriptions.txt` on GitHub, click the pencil, and write one line per photo:
+
+`_88A3530-Edit.jpg: railroad tracks from an overpass, Richmond, Virginia | Leica M6, Kodak Tri-X film`
+
+Describe what's in the frame and where, in plain words; camera and film after the `|` are optional. The part before `|` also names the image file, so put the place early. A photo with no line uses its filename's words, or "Photograph by Michael Simon" for camera numbers. The descriptions also name each image file, which helps Google Images.
+
 ## Settings — `site.config.json`
 
 | Key | What it does |

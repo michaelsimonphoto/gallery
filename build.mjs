@@ -37,7 +37,11 @@ function altFrom(name) {
   const t = words.join(' ');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
-const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 60).replace(/-$/, '') || 'photo';
+const slugify = s => {
+  let t = s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+  if (t.length > 60) t = t.slice(0, 61).replace(/-[^-]*$/, ''); // cut at a whole word
+  return t.replace(/^-|-$/g, '') || 'photo';
+};
 
 function addedAt(file) {
   try {
@@ -78,6 +82,24 @@ async function render(file) {
 }
 
 // ---- collect + render
+// descriptions.txt: one "filename: what's in the photo" per line; # starts a comment.
+// A listed photo uses its line for alt text and image URLs; others fall back to the filename.
+const DESC = new Map();
+if (await exists(path.join(ROOT, 'descriptions.txt'))) {
+  for (const line of (await readFile(path.join(ROOT, 'descriptions.txt'), 'utf8')).split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t || t.startsWith('#')) continue;
+    const at = t.search(/\.(jpe?g|png|tiff?|webp|avif)\s*:/i);
+    if (at < 0) continue;
+    const colon = t.indexOf(':', at);
+    const file = t.slice(0, colon).trim().toLowerCase();
+    // "scene and place | camera, film": the part before | also names the image file
+    const [scene, gear] = t.slice(colon + 1).split('|').map(x => x.trim());
+    const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+    if (scene) DESC.set(file, { alt: cap(scene) + (gear ? '. ' + cap(gear) : ''), slug: scene });
+  }
+}
+
 const files = (await exists(SRC) ? await readdir(SRC) : [])
   .filter(f => IMAGE.test(f) && !f.startsWith('.')).map(f => path.join(SRC, f));
 
@@ -87,8 +109,9 @@ for (const [i, file] of files.entries()) {
   const meta = await render(file);
   const name = path.basename(file);
   const added = addedAt(file) ?? (await stat(file)).mtimeMs;
-  const alt = altFrom(name);
-  items.push({ ...meta, name, added, alt, slug: `${slugify(alt)}-${meta.h.slice(0, 6)}` });
+  const d = DESC.get(name.toLowerCase());
+  const alt = d?.alt ?? altFrom(name);
+  items.push({ ...meta, name, added, alt, slug: `${slugify(d?.slug ?? alt)}-${meta.h.slice(0, 6)}` });
   console.log(`[${i + 1}/${files.length}] ${name} ${Date.now() - t0}ms`);
 }
 const order = cfg.order ?? 'newest';
