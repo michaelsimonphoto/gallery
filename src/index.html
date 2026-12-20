@@ -102,6 +102,8 @@ body.grid #grid{opacity:1;visibility:visible;transition:opacity .35s ease}
   }), { root: strip, rootMargin: '0px 100%' });
   slides.forEach(s => io.observe(s));
 
+  let keepHash = location.hash === '#toggle-goatcounter';
+  if (keepHash) setTimeout(() => { keepHash = false; }, 5000);
   const W = () => strip.clientWidth || innerWidth;
   // Visit stats (only when GoatCounter is set up): each photo viewed for 2+ seconds counts once per visit.
   const seen = new Set(); let dwell;
@@ -119,7 +121,8 @@ body.grid #grid{opacity:1;visibility:visible;transition:opacity .35s ease}
     tally();
     prevB.classList.toggle('off', idx <= 0);
     nextB.classList.toggle('off', idx >= N - 1);
-    if (N) history.replaceState(null, '', idx ? `#${idx + 1}` : location.pathname + location.search);
+    // leave GoatCounter's own link (#toggle-goatcounter) alone long enough for its script to read it
+    if (N && !keepHash) history.replaceState(null, '', idx ? `#${idx + 1}` : location.pathname + location.search);
   };
   const go = (i, smooth = true) => {
     idx = Math.max(0, Math.min(N - 1, i));
