@@ -154,6 +154,7 @@ const ld = {
   keywords: (cfg.keywords ?? []).join(', '), inLanguage: 'en', author: person, creator: person,
   image: items.map(it => ({ '@type': 'ImageObject', contentUrl: abs(u(it, it.f, 'jpg')), width: it.w, height: it.ht,
     name: it.alt, creator: { '@type': 'Person', name: AUTHOR }, creditText: AUTHOR, copyrightNotice: COPY,
+                                license: 'https://michaelsimonphoto.com/contact', acquireLicensePage: 'https://michaelsimonphoto.com/contact',
     uploadDate: new Date(it.added).toISOString().slice(0, 10) }))
 };
 const head = [
