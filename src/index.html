@@ -243,7 +243,10 @@ body.grid #grid{opacity:1;visibility:visible;transition:opacity .35s ease}
   let rz; addEventListener('resize', () => { clearTimeout(rz); const i = idx; rz = setTimeout(() => go(i, false), 60); });
   if (PROTECT) document.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 
-  const start = parseInt(location.hash.slice(1), 10);
+  // #3 opens the third frame; #<photo-name> (the feed's links) opens that photo wherever it now sits
+  const h = decodeURIComponent(location.hash.slice(1));
+  const byName = slides.findIndex(s => s.dataset.s === h);
+  const start = byName >= 0 ? byName + 1 : parseInt(h, 10);
   requestAnimationFrame(() => go(Number.isFinite(start) ? start - 1 : 0, false));
   strip.focus({ preventScroll: true });
 })();
