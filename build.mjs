@@ -96,7 +96,7 @@ if (await exists(path.join(ROOT, 'descriptions.txt'))) {
     // "scene and place | camera, film": the part before | also names the image file
     const [scene, gear] = t.slice(colon + 1).split('|').map(x => x.trim());
     const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
-    if (scene) DESC.set(file, { alt: cap(scene) + (gear ? '. ' + cap(gear) : ''), slug: scene });
+    if (scene) DESC.set(file, { alt: cap(scene) + (gear ? '. ' + cap(gear) : ''), slug: scene, scene: cap(scene), gear: gear ? cap(gear) : '' });
   }
 }
 
@@ -111,7 +111,7 @@ for (const [i, file] of files.entries()) {
   const added = addedAt(file) ?? (await stat(file)).mtimeMs;
   const d = DESC.get(name.toLowerCase());
   const alt = d?.alt ?? altFrom(name);
-  items.push({ ...meta, name, added, alt, slug: `${slugify(d?.slug ?? alt)}-${meta.h.slice(0, 6)}` });
+  items.push({ ...meta, name, added, alt, scene: d?.scene ?? alt, gear: d?.gear ?? '', slug: `${slugify(d?.slug ?? alt)}-${meta.h.slice(0, 6)}` });
   console.log(`[${i + 1}/${files.length}] ${name} ${Date.now() - t0}ms`);
 }
 const order = cfg.order ?? 'newest';
@@ -163,6 +163,7 @@ const head = [
   `<meta name="author" content="${esc(AUTHOR)}">`,
   `<meta name="keywords" content="${esc((cfg.keywords ?? []).join(', '))}">`,
   SITE && `<link rel="canonical" href="${SITE}/">`,
+  SITE && `<link rel="alternate" type="application/rss+xml" title="${esc(cfg.title)}" href="${SITE}/feed.xml">`,
   `<meta property="og:type" content="website">`,
   `<meta property="og:title" content="${esc(cfg.title)}">`,
   `<meta property="og:description" content="${esc(cfg.description)}">`,
@@ -196,6 +197,36 @@ if (SITE) {
 ${items.map(it => `    <image:image><image:loc>${esc(abs(u(it, it.f, 'jpg')))}</image:loc></image:image>`).join('\n')}
   </url>
 </urlset>
+`);
+}
+// ---- RSS feed: newest photos first, each linking to its own frame on the site
+if (SITE) {
+  const cdata = t => String(t).replace(/]]>/g, ']]]]><![CDATA[>');
+  const feedItems = [...items].sort((a, b) => b.added - a.added).slice(0, 50).map(it => {
+    const img = abs(u(it, it.f, 'jpg'));
+    const html = `<p><a href="${SITE}/#${it.slug}"><img src="${esc(img)}" alt="${esc(it.alt)}" width="${it.f}" height="${Math.round(it.f * it.ht / it.w)}"></a></p>` +
+      (it.gear ? `<p>${esc(it.gear)}</p>` : '');
+    return `  <item>
+    <title>${esc(it.scene)}</title>
+    <link>${SITE}/#${it.slug}</link>
+    <guid isPermaLink="false">${it.slug}</guid>
+    <pubDate>${new Date(it.added).toUTCString()}</pubDate>
+    <description><![CDATA[${cdata(html)}]]></description>
+    <enclosure url="${esc(img)}" type="image/jpeg" length="0"/>
+  </item>`;
+  }).join('\n');
+  await writeFile(path.join(OUT, 'feed.xml'),
+`<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>${esc(cfg.title)}</title>
+  <link>${SITE}/</link>
+  <description>${esc(cfg.description)}</description>
+  <language>en</language>
+  <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
+${feedItems}
+</channel>
+</rss>
 `);
 }
 await writeFile(path.join(OUT, '.nojekyll'), '');
