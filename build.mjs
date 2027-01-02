@@ -187,7 +187,14 @@ const html = (await readFile(path.join(ROOT, 'src', 'index.html'), 'utf8'))
 await writeFile(path.join(OUT, 'index.html'), html);
 
 // ---- robots + image sitemap
-await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ''}`);
+// Search engines and AI *search* tools (which link back) are welcome; crawlers that collect
+// photos to train AI models are asked to stay out.
+const NO_TRAINING = ['GPTBot', 'Google-Extended', 'Applebot-Extended', 'ClaudeBot', 'anthropic-ai', 'CCBot',
+  'meta-externalagent', 'FacebookBot', 'Bytespider', 'cohere-training-data-crawler', 'cohere-ai', 'Diffbot',
+  'ImagesiftBot', 'Omgilibot', 'Timpibot', 'AI2Bot', 'PanguBot', 'Kangaroo Bot', 'img2dataset'];
+await writeFile(path.join(OUT, 'robots.txt'),
+  NO_TRAINING.map(b => `User-agent: ${b}\nDisallow: /\n`).join('\n') +
+  `\nUser-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ''}`);
 if (SITE) {
   const last = items.length ? new Date(Math.max(...items.map(i => i.added))).toISOString().slice(0, 10) : '';
   await writeFile(path.join(OUT, 'sitemap.xml'),
